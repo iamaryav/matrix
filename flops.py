@@ -1,7 +1,12 @@
 import torch
 import time
 
-if torch.cuda.is_available():
+# Check AMD/ROCm FIRST
+if torch.version.hip is not None:
+    device = torch.device("cuda:0")
+    device_type = "AMD"
+    device_name = torch.cuda.get_device_name(0)
+elif torch.cuda.is_available():
     device = torch.device("cuda:0")
     device_type = "Nvidia"
     device_name = torch.cuda.get_device_name(0)
@@ -9,13 +14,10 @@ elif hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
     device = torch.device("mps")
     device_type = "Apple"
     device_name = "Apple Silicon"
-elif torch.backends.cuda.is_built() and torch.version.hip:
-    device = torch.device("cuda:0")
-    device_type = "AMD"
-    device_name = torch.cuda.get_device_name(0)
 else:
     device = torch.device("cpu")
     device_type = "CPU"
+    device_name = "CPU"
     print(f"No GPU detected, Using CPU")
 
 print("-"*60)
